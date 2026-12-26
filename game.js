@@ -69,7 +69,7 @@ const ACT={left:'왼쪽 이동',right:'오른쪽 이동',up:'위 / 쉬기',down:
 const touch=matchMedia('(pointer:coarse)').matches,TN={left:'←',right:'→',up:'↑',down:'↓',jump:'점프',atk:'공격',dash:'대시',map:'지도',inv:'메뉴'};
 const keyed=t=>t.replace(/\{(\w+)\}/g,(_,k)=>touch?(k.length>2&&'jumpatkdashmap'.includes(k)?`[${TN[k]}]`:TN[k]):keyName(cfg.keys[k]));
 const held={},buf={};
-const press=k=>{if(mode==='lid')return;if(mode==='fin'){finKey(k);return}if(mode==='dlg'){dlgKey(k);return}if(mode==='intro'){if((k==='jump'||k==='atk')&&!held[k])nextLine();held[k]=1;return}if(!held[k])buf[k]=8;held[k]=1;if(k==='map'&&(mode==='play'||mode==='map'))toggleMap();if(k==='inv'&&(mode==='play'||mode==='inv'))toggleInv()};
+const press=k=>{if(mode==='lid')return;if(mode==='guide'){guideEnd();return}if(mode==='fin'){finKey(k);return}if(mode==='dlg'){dlgKey(k);return}if(mode==='intro'){if((k==='jump'||k==='atk')&&!held[k])nextLine();held[k]=1;return}if(!held[k])buf[k]=8;held[k]=1;if(k==='map'&&(mode==='play'||mode==='map'))toggleMap();if(k==='inv'&&(mode==='play'||mode==='inv'))toggleInv()};
 let rebind=null,noteKey=null;
 addEventListener('keydown',e=>{
  if($('note')){noteKey?.(e);return}
@@ -78,6 +78,7 @@ addEventListener('keydown',e=>{
  if(mode==='lid'){e.preventDefault();return}
  if(mode==='fin'){const k=['Enter','Space'].includes(e.code)?'jump':actOf(e.code);if(k||e.code==='Escape'){e.preventDefault();if(e.code==='Escape'){if(!e.repeat)finSkip()}else if(!e.repeat){start();finKey(k)}}return}
  if(mode==='dlg'){const q={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'up',ArrowRight:'down',Enter:'jump',Space:'jump'}[e.code]||actOf(e.code);if(q){e.preventDefault();if(!e.repeat)dlgKey(q)}return}
+ if(mode==='guide'){if(e.metaKey||e.ctrlKey||e.altKey||/^(F\d+|Shift|Control|Alt|Meta|CapsLock|HangulMode|HanjaMode)$/.test(e.key))return;e.preventDefault();if(!e.repeat)guideEnd();return}
  if(e.code==='Escape'){if(mode==='intro')skipIntro();else if(mode==='play')show('pause');else cancel();return}
  const k=actOf(e.code);
  if(mode!=='play'&&mode!=='intro'){// 메뉴: 화살표로 고르고 점프 키로 선택, 공격 키로 취소
@@ -99,15 +100,15 @@ addEventListener('contextmenu',e=>{if(e.target.closest('#pad'))e.preventDefault(
 const take=k=>buf[k]>0?(buf[k]=0,true):false;
 
 /* ---------- 화면 전환 ---------- */
-let mode='title';const panels={title:'title',pop:'pop',map:'mapp',pause:'pause',end:'end',how:'how',set:'set',inv:'inv',quit:'quit',dlg:'dlg',ach:'ach',truth:'truth',letter:'letter'},focus={title:'go',pop:'popb',map:'mapb',pause:'res',end:'endb',how:'howb',set:'setb',inv:'invb',quit:'qno',ach:'achb',truth:'truthb',letter:'letterb'};
+let mode='title';const panels={title:'title',pop:'pop',map:'mapp',pause:'pause',end:'end',how:'how',guide:'guide',set:'set',inv:'inv',quit:'quit',dlg:'dlg',ach:'ach',truth:'truth',letter:'letter'},focus={title:'go',pop:'popb',map:'mapb',pause:'res',end:'endb',how:'howb',set:'setb',inv:'invb',quit:'qno',ach:'achb',truth:'truthb',letter:'letterb'};
 const show=m=>{if(m!=='play'){SAY.t=0;$('say').hidden=true}if(m==='title'||m==='pause')trShow();if(m==='pause'&&(mode==='play'||mode==='lid'))ri=0;mode=m;for(const k in panels)$(panels[k]).hidden=k!==m;$('pz').hidden=m!=='play';if(m!=='play'){letGo();$('sign').hidden=true;if(focus[m])$(focus[m])?.focus({preventScroll:true});const q=panels[m]&&$(panels[m]);if(q)q.scrollTop=0;if(m==='pause'){spin();ring()[ri].focus({preventScroll:true})}}else document.activeElement?.blur()};
 const resume=()=>show('play');
 
 let from='pause';const sub=m=>()=>{from=mode;if(m==='how')drawHow();else if(m==='ach')drawAch();else drawSet();start();show(m)},back=()=>{rebind=null;show(from)};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-function drawHow(){const R=[[['left','right'],'좌우로 이동'],[['jump'],'점프. 오래 누르면 더 높이'],[['atk'],'공격. 금이 간 벽과 종꽃을 칠 수 있다'],[['down','atk'],'공중에서 아래로 베기. 가시를 딛고 튀어 오른다'],[['down','jump'],'발판 아래로 내려가기'],[['down'],'누르고 있으면 몸을 낮춘다. 그대로 기어갈 수 있다'],[['up'],'누르고 있으면 위를 본다. 쉼터에서는 쉬기와 저장'],[['map'],'지도'],[['inv'],'인벤토리']];if(save.seen.includes('red'))R.splice(2,0,[['left','right'],'공중에서 담쟁이 벽 쪽으로 누르면 잠깐 매달린다. 점프로 벽을 찬다']);
+function drawHow(to='howl'){const R=[[['left','right'],'좌우로 이동'],[['jump'],'점프. 오래 누르면 더 높이'],[['atk'],'공격. 금이 간 벽과 종꽃을 칠 수 있다'],[['down','atk'],'공중에서 아래로 베기. 가시를 딛고 튀어 오른다'],[['down','jump'],'발판 아래로 내려가기'],[['down'],'누르고 있으면 몸을 낮춘다. 그대로 기어갈 수 있다'],[['up'],'인물과 대화, 쉼터에서 휴식과 저장. 누르고 있으면 위를 본다'],[['map'],'지도'],[['inv'],'인벤토리'],[['esc'],'일시 정지. 게임 방법을 다시 볼 수 있다']];if(save.seen.includes('red'))R.splice(2,0,[['left','right'],'공중에서 담쟁이 벽 쪽으로 누르면 잠깐 매달린다. 점프로 벽을 찬다']);
  if(has('jump'))R.splice(2,0,[['jump','jump'],'공중에서 한 번 더 점프']);if(has('dash'))R.splice(3,0,[['dash'],'대시. 공중에서도 한 번']);
- $('howl').replaceChildren(...R.map(([k,t])=>{const r=el('div','hr'),a=el('span','ks');k.forEach((q,i)=>{if(i&&q!==k[0]&&!(q==='right'))a.append(el('i','','+'));a.append(el('kbd','',touch?TN[q]:keyName(cfg.keys[q])))});r.append(a,el('span','',t));return r}))}
+ $(to).replaceChildren(...R.map(([k,t])=>{const r=el('div','hr'),a=el('span','ks');k.forEach((q,i)=>{if(i&&q!==k[0]&&!(q==='right'))a.append(el('i','','+'));a.append(el('kbd','',q==='esc'?touch?'메뉴':'Esc':touch?TN[q]:keyName(cfg.keys[q])))});r.append(a,el('span','',t));return r}))}
 function drawSet(){for(const k of['bgm','sfx']){$(k).value=cfg[k];$(k+'v').textContent=cfg[k]}
  $('binds').replaceChildren(...Object.keys(ACT).map(k=>{const b=el('button','bind');b.type='button';b.append(el('span','',ACT[k]),el('kbd','',rebind===k?'키를 누르세요':keyName(cfg.keys[k])));if(rebind===k)b.classList.add('on');b.onclick=()=>{rebind=k;$('bindmsg').textContent='바꿀 키를 누르세요. Esc 를 누르면 취소합니다.';drawSet()};return b}))}
 const endBind=(m='')=>{rebind=null;$('bindmsg').textContent=m;drawSet();carve()};
@@ -176,7 +177,7 @@ $('endb').onclick=()=>{if(I.done){I.done=0;goTitle();return}p.x=2091*T;p.y=settl
 /* 지도: 가 본 칸만 지형 그대로 드러난다 */
 const count=t=>ITEMS.filter(i=>i.type===t&&has(i.id)).length,total=t=>ITEMS.filter(i=>i.type===t).length;
 let mapI=null;
-const MK={bell:['..x..','.xxx.','.xxx.','xxxxx','..x..','#ffd23f'],heart:['xx.xx','xxxxx','xxxxx','.xxx.','..x..','#ff4b57'],orn:['..x..','..x..','xxxxx','.xxx.','x...x','#ffffff'],seed:['..x..','.xxx.','xxxxx','.xxx.','..x..','#9dff6a'],dew:['..x..','.xxx.','xxxxx','xxxxx','.xxx.','#6fd6ff'],sheet:['xxxx.','x.xxx','xxx.x','x.xxx','xxxxx','#f0dcb4'],grain:['x.x.x','xxxxx','.xxx.','..x..','..x..','#bfeaf6']};
+const MK={bell:['..x..','.xxx.','.xxx.','xxxxx','..x..','#ffd23f'],heart:['xx.xx','xxxxx','xxxxx','.xxx.','..x..','#ff4b57'],orn:['..x..','..x..','xxxxx','.xxx.','x...x','#ffffff'],seed:['..x..','.xxx.','xxxxx','.xxx.','..x..','#9dff6a'],dew:['..x..','.xxx.','xxxxx','xxxxx','.xxx.','#6fd6ff'],sheet:['xxxx.','x.xxx','xxx.x','x.xxx','xxxxx','#f0dcb4'],grain:['x.x.x','xxxxx','.xxx.','..x..','..x..','#bfeaf6'],npc:['.xxx.','.xxx.','.xxx.','xxxxx','xxxxx','#e0a0ff']};
 const mark=(c,t,x,y)=>{const m=MK[t];for(const[k,s]of[[1,'#0b1a1e'],[0,m[5]]]){c.fillStyle=s;for(let b=0;b<5;b++)for(let a=0;a<5;a++)if(m[b][a]==='x')k?c.fillRect(x+a-3,y+b-3,3,3):c.fillRect(x+a-2,y+b-2,1,1)}};
 for(const e of document.querySelectorAll('[data-mk]')){const c=e.getContext('2d');c.scale(2,2);mark(c,e.dataset.mk,4,4)}
 let mapX=0,tv=null;// tv: 이동할 쉼터를 고르는 중이면 그 쉼터
@@ -204,10 +205,13 @@ function drawMap(){$('mapt').textContent=tv?'어디로 갈까?':'지도';$('tgo'
  for(const b of BENCHES)if(save.vis.includes(cell(b.px,b.py-8))||tv&&save.rest.includes(b.id)){const ok=!tv||save.rest.includes(b.id);on(b.px,b.py);c.fillStyle=ok?'#f3c53c':'#6f7f7a';c.fillRect(-3,-3,6,2);if(tv&&ok){c.fillRect(-5,-9,10,10);c.fillStyle='#10262a';c.fillRect(-3,-5,6,2);if(b===tv){c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(-9,-13,18,18);c.fillStyle='#fff';c.fillRect(-1,-24,2,6);c.fillRect(-3,-20,6,2)}}}
  for(const w of WALLS)if(w.t==='g'&&!w.open&&save.vis.includes(cell(w.x,w.y+w.h-20))){on(w.x,w.y);c.fillStyle='#8fe06a';c.fillRect(-1,0,3,Math.max(3,w.h/q*mz/k))}
  for(const i of ITEMS)if(!i.npc&&i.type!=='key'&&!has(i.id)&&save.vis.includes(cell(i.px,i.py-10))){on(i.px,i.py-20);mark(c,i.type,0,0)}
+ // 말을 걸 수 있는 사람. 가 본 곳에만 나오고, 이름은 만난 뒤에 나온다. 숨겨진 방의 제작자는 지도에 없다
+ for(const n of NPCS)if(n.at!=='maker'&&save.vis.includes(cell(n.px,n.py-10))){on(n.px,n.py);c.scale(2,2);mark(c,'npc',0,-2);const m=NMET[n.at];if(mz>=1&&fl(m[1])){c.setTransform(1,0,0,1,0,0);c.textAlign='center';c.font='12px Galmuri11,sans-serif';const x=Math.round((n.px/q-mapX)*mz),y=Math.round((n.py/q-mapY)*mz)+(k>1?22:15);c.fillStyle='#0b1a1e';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1]])c.fillText(m[0],x+a,y+b);c.fillStyle='#f0ccff';c.fillText(m[0],x,y)}}
  c.setTransform(1,0,0,1,0,0);c.textAlign='center';c.font=(mz<.5?11:13)+'px Galmuri11,sans-serif';for(const r of ROOMS)if(r.lx&&save.seen.includes(r.id)){const x=(r.lx*T/q-mapX)*mz,y=(r.ly*T/q-mapY)*mz+(mz<.5&&['root','wheat','mush','wood'].includes(r.id)?14:0);c.fillStyle='#0b1a1ecc';c.fillText(r.name,x+1,y+1);c.fillStyle='#fff3df';c.fillText(r.name,x,y)}
  {const[x,y]=mapPos();on(x,y);c.fillStyle='#fff';c.fillRect(-4,-7,8,8);c.fillStyle='#c3281c';c.fillRect(-2,-5,4,4)}
  c.setTransform(1,0,0,1,0,0);c.fillStyle='#ffe9a0';c.font='16px sans-serif';if(mapX>2)c.fillText('◀',12,146);if(mapX<PW/10-768/mz-2)c.fillText('▶',756,146);if(mz>1){if(mapY>1)c.fillText('▲',384,16);if(mapY<PH/10-282/mz-1)c.fillText('▼',384,276)}
  if(!touch){c.textAlign='right';c.font='11px Galmuri11,sans-serif';const t=`휠로 확대/축소  ×${mz.toFixed(1)}`,w=c.measureText(t).width;c.fillStyle='#0b1a1ed0';c.fillRect(756-w,262,w+12,18);c.fillStyle='#fff3dfd0';c.fillText(t,762,275)}}
+const NMET={bard:['마토리','met'],again:['마토리','met'],crow:['스코트','sc:met'],yuki:['김케이','yk:met'],alice:['앨리스','al:met']};
 const cell=(x,y)=>(y/80|0)*VC+(x/80|0);
 
 /* ---------- 배경과 타일 그리기 ---------- */
@@ -483,8 +487,8 @@ const flagOn=f=>{if(!save.flags.includes(f))save.flags.push(f)},gifted=()=>save.
 const TRIP={btrip:'gemb',ctrip:'gemc',ytrip:'gemy',atrip:'gema'};
 function dlgGo(k){if(has(TRIP[k]))k+='b';if(k==='mback'&&orgOn)k='morgel';if(k==='afeel'){flagOn('al:feel');playSong('alice',D.n)}if(k==='atogether')playSong('together',D.n);if(k==='amenu'&&(song?.k==='alice'||song?.k==='together'))stopSong();if(k==='sheet'&&count('sheet')>=4)k='sheet4';if(k==='song'){if(gifted())k='song2';playSong(k,D.n)}if(ASK[D.n.at]?.some(c=>c[1]===k))flagOn('q:'+k);if(k==='yfeel'&&has('watch'))k='yfeel2';if(k==='ytop'||k==='yfeel'||k==='yfeel2')playSong(k==='ytop'?'top':'feel',D.n);if(k==='ymenu'&&(song?.k==='top'||song?.k==='feel'))stopSong();if(k==='chave')k=allOf('grain')?'cdone':count('grain')?'csome':'cnone';if(k==='cdone'){playSong('leave',D.n)}const N=TALK[k];Object.assign(D,{k,N,i:0,c:0,opts:null});if(N.fx&&!N.fx.endsWith('gift'))flagOn(N.fx);$('cho').replaceChildren();dlgLine()}
 const NC={bard:'#7a34c8',again:'#7a34c8',crow:'#c8501c',yuki:'#2f5fc0',alice:'#2f7fc0',maker:'#c3281c'};// 이름 글씨의 색
-function bubSet(n){const t=D.t.slice(0,n),h=D.hl;if(!h||n<=h[0]){$('bubt').textContent=t;return}const b=el('b','',t.slice(h[0],h[1]));b.style.color=NC[D.n.at]||'#c3281c';$('bubt').replaceChildren(t.slice(0,h[0]),b,t.slice(h[1]))}
-function dlgLine(){const q=D.N.s[D.i];const gt=D.n.at==='crow'?'grain':'sheet';D.t=keyed(q.replace('{n}',count(gt)).replace('{r}',total(gt)-count(gt)).replace('{N}',total(gt)));{const a=D.t.indexOf('<'),z=D.t.indexOf('>');D.hl=a>=0&&z>a?[a,z-1]:null;if(D.hl)D.t=D.t.replace(/[<>]/g,'')}D.c=0;D.w=0;$('bubn').hidden=true;{const m=D.t.match(/^~(\d+)~/),k=m?m[1]/100:1;if(m)D.t=D.t.slice(m[0].length);$('bubt').style.fontSize=k+'em';$('bub').style.whiteSpace=k>1?'nowrap':'';$('bub').style.maxWidth=k>1?'none':'';D.big=k>1.5;if(D.big&&!calm)quake=k*1.15}$('bub').style.minHeight=0;$('bubt').textContent=D.t;$('bub').style.minWidth=0;const w=$('bub').offsetWidth,h=$('bub').offsetHeight;$('bub').style.minWidth=w+'px';$('bub').style.minHeight=h+'px';$('bubt').textContent='';dlgPlace()}
+function bubSet(n){const t=D.t.slice(0,n),h=D.hl;if(!h||n<=h[0]){$('bubt').textContent=t;return}const b=el('b','',t.slice(h[0],h[1]));b.style.color=D.tip?'#c3281c':NC[D.n.at]||'#c3281c';$('bubt').replaceChildren(t.slice(0,h[0]),b,t.slice(h[1]))}
+function dlgLine(){const q=D.N.s[D.i];const gt=D.n.at==='crow'?'grain':'sheet';D.t=keyed(q.replace('{n}',count(gt)).replace('{r}',total(gt)-count(gt)).replace('{N}',total(gt)));{const a=D.t.indexOf('<'),z=D.t.indexOf('>');D.hl=a>=0&&z>a?[a,z-1]:null;if(D.hl)D.t=D.t.replace(/[<>]/g,'');D.tip=/^\[.*\]$/.test(D.t);if(D.tip){D.t=D.t.slice(1,-1);D.hl=[0,D.t.length]}}D.c=0;D.w=0;$('bubn').hidden=true;{const m=D.t.match(/^~(\d+)~/),k=m?m[1]/100:1;if(m)D.t=D.t.slice(m[0].length);$('bubt').style.fontSize=k+'em';$('bub').style.whiteSpace=k>1?'nowrap':'';$('bub').style.maxWidth=k>1?'none':'';D.big=k>1.5;if(D.big&&!calm)quake=k*1.15}$('bub').style.minHeight=0;$('bubt').textContent=D.t;$('bub').style.minWidth=0;const w=$('bub').offsetWidth,h=$('bub').offsetHeight;$('bub').style.minWidth=w+'px';$('bub').style.minHeight=h+'px';$('bubt').textContent='';dlgPlace()}
 // 말풍선은 말하는 사람 머리 위에, 선택지는 그 옆에
 function dlgPlace(){const S=$('stage'),k=S.clientWidth/VW,o={x:D.n.px,y:D.n.py},x=(o.x-cam.x)*k,y=(o.y-cam.y-54-(D.n.up||0))*k,b=$('bub'),c=$('cho'),w=b.offsetWidth/2,cw=D.opts?c.offsetWidth:0;let L=clamp(x,w+6,S.clientWidth-w-6);const fitR=L+w+10+cw<S.clientWidth-4,fitL=L-w-10-cw>=4;if(D.opts&&!fitR&&!fitL)L=Math.min(cw+14+w,S.clientWidth-w-4);b.style.left=L+'px';b.style.top=Math.max(y,b.offsetHeight+6)+'px';b.style.setProperty('--t',clamp(50+(x-L)/w*50,8,92)+'%');
  if(D.opts){const r=L+w+10,l=L-w-10-cw,right=fitR&&(p.x>=D.n.px||!fitL);c.style.left=(right?r:Math.max(4,l))+'px';c.style.top=clamp(Math.max(y,b.offsetHeight+6)-b.offsetHeight/2-c.offsetHeight/2,6,S.clientHeight-c.offsetHeight-6)+'px'}}
@@ -551,7 +555,12 @@ function startLine(n){I.n=n;I.c=0;I.w=0;const f=LN[n].fx;if(f==='dim')I.dt=.7;if
 function nextLine(){if(I.ph!=='talk'||I.n<0)return;const L=LN[I.n].t.length;if(I.c<L){I.c=L;return}if(I.n+1<LN.length)startLine(I.n+1);else if(I.sleep)sleepEnd();else wakeUp()}
 function sleepEnd(){$('nar').hidden=true;$('skip').hidden=true;I.done=1;win('sleep');$('endt').textContent='히든엔딩';$('endd').textContent='잤어...';$('endb').textContent='처음 화면으로';show('end')}
 function wakeUp(){$('nar').hidden=true;I.ph='wake';I.t=0;I.eyes=I.eyes||tick;tone(294,1.4,'sine',.05);tone(440,1.8,'sine',.04,440,.25)}
-function beginPlay(){$('nar').hidden=true;$('skip').hidden=true;p.x=I.landX;p.y=settle(p.x,START.py-30);p.vy=0;p.ground=true;show('play');banner(room.name);store()}
+/* 처음 시작할 때 한 번 보여 주는 게임 방법. 인트로에서 누르던 키에 바로 닫히지 않게 잠깐 기다린다 */
+let gdOk=false,gdT=0;
+function openGuide(){drawHow('guidel');const e=$('guide'),k=$('guidek');gdOk=false;e.className='panel';k.className='';k.textContent=touch?'화면을 누르면 시작합니다':'아무 키나 누르면 시작합니다';show('guide');void e.offsetWidth;e.classList.add('on');clearTimeout(gdT);gdT=setTimeout(()=>{gdOk=true;k.classList.add('on')},calm?1000:2000)}
+function guideEnd(){if(!gdOk||mode!=='guide')return;gdOk=false;start();sfx.ok();$('guide').classList.add('bye');gdT=setTimeout(()=>{if(mode!=='guide')return;show('play');banner(room.name)},calm?0:700)}
+$('guide').addEventListener('click',guideEnd);
+function beginPlay(){$('nar').hidden=true;$('skip').hidden=true;p.x=I.landX;p.y=settle(p.x,START.py-30);p.vy=0;p.ground=true;store();openGuide()}
 function skipIntro(){if(mode!=='intro')return;if(I.sleep){sleepEnd();return}if(!room||I.ph==='out')respawn();I.landX=BED.x+62;fade=1;beginPlay();follow(1)}
 $('skip').onclick=skipIntro;
 $('stage').addEventListener('pointerdown',e=>{if(mode==='intro'&&!e.target.closest('button'))nextLine()});

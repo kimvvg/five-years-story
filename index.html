@@ -33,7 +33,7 @@ h1{font:700 clamp(34px,9cqw,104px)/1.05 Galmuri14,Galmuri11,sans-serif;margin:0;
 #pop,#mapp,#pause,#end{background:#0b1a1eea}
 #how,#set{background:#0b1a1ef2;overflow-y:auto;justify-content:safe center}
 .col{display:grid;gap:12px;width:min(260px,70%)}
-#maps{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;max-width:none}#maps span{display:inline-flex;align-items:center;gap:8px}
+#maps{display:flex;flex-wrap:wrap;font-size:clamp(11px,1.6cqw,18px)!important;gap:4px 1.7cqw;justify-content:center;max-width:none}#maps span{display:inline-flex;align-items:center;gap:8px}
 .k1{width:14px;height:4px;background:#f3c53c}#maps canvas{width:18px;height:18px}.k3{width:5px;height:16px;background:#8fe06a}.k4{width:12px;height:12px;background:#c3281c;border:3px solid #fff}
 #inv{background:#0b1a1ef2;overflow-y:auto;justify-content:safe center;touch-action:pan-y}
 .icols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:3cqw;width:min(900px,94%);align-items:center}
@@ -86,7 +86,7 @@ h2{margin:0;font-size:clamp(20px,3.8cqw,40px);line-height:1.2;color:var(--gold)}
 <div class="mrow"><div class="menu"><button id="cont" hidden>이어하기</button><button id="go">새로 시작</button><button id="tset" class="ghost">설정</button><button id="thow" class="ghost">게임 방법</button><button id="tach" class="ghost">업적</button></div><button id="ttr" class="tr" aria-label="진리의 서" title="진리의 서" hidden><i></i></button></div>
 </div>
 <div id="pop" class="panel" hidden><h2 id="popt"></h2><p id="popd"></p><button id="popb">계속</button></div>
-<div id="mapp" class="panel" hidden><h2 id="mapt">지도</h2><canvas id="mapc" width="768" height="282"></canvas><p id="maps"><span><i class="k1"></i>쉼터 (저장)</span><span><canvas data-mk="bell" width="18" height="18"></canvas>방울</span><span><canvas data-mk="heart" width="18" height="18"></canvas>생명 조각</span><span><canvas data-mk="orn" width="18" height="18"></canvas>장신구</span><span><canvas data-mk="seed" width="18" height="18"></canvas><canvas data-mk="dew" width="18" height="18"></canvas><canvas data-mk="grain" width="18" height="18"></canvas><canvas data-mk="sheet" width="18" height="18"></canvas>수집품</span><span><i class="k3"></i>닫힌 문</span><span><i class="k4"></i>지금 있는 곳</span></p><div class="row"><button id="tgo" hidden>이동</button><button id="mapb">닫기</button></div></div>
+<div id="mapp" class="panel" hidden><h2 id="mapt">지도</h2><canvas id="mapc" width="768" height="282"></canvas><p id="maps"><span><i class="k1"></i>쉼터 (저장)</span><span><canvas data-mk="bell" width="18" height="18"></canvas>방울</span><span><canvas data-mk="heart" width="18" height="18"></canvas>생명 조각</span><span><canvas data-mk="orn" width="18" height="18"></canvas>장신구</span><span><canvas data-mk="seed" width="18" height="18"></canvas><canvas data-mk="dew" width="18" height="18"></canvas><canvas data-mk="grain" width="18" height="18"></canvas><canvas data-mk="sheet" width="18" height="18"></canvas>수집품</span><span><canvas data-mk="npc" width="18" height="18"></canvas>인물</span><span><i class="k3"></i>닫힌 문</span><span><i class="k4"></i>지금 있는 곳</span></p><div class="row"><button id="tgo" hidden>이동</button><button id="mapb">닫기</button></div></div>
 <div id="pause" class="panel" hidden><button id="ptr" class="tr bare" aria-label="진리의 서" title="진리의 서" hidden><i></i></button><h2>일시 정지</h2><div class="ringw"><button id="rl" class="ra" tabindex="-1" aria-label="이전">◀</button><div class="col ring"><button id="res">계속하기</button><button id="pinv">인벤토리</button><button id="mp">지도</button><button id="pach">업적</button><button id="phow">게임 방법</button><button id="pset">설정</button><button id="lob">로비로</button></div><button id="rr" class="ra" tabindex="-1" aria-label="다음">▶</button></div><p id="rdots" aria-hidden="true"></p></div>
 <div id="ach" class="panel" hidden><h2>업적 <small id="achn"></small></h2><div id="achl"></div><button id="achb">돌아가기</button></div>
 <div id="truth" class="panel" hidden><h2>진리의 서</h2><div id="truthl"></div><button id="truthb">돌아가기</button></div>
@@ -99,6 +99,7 @@ h2{margin:0;font-size:clamp(20px,3.8cqw,40px);line-height:1.2;color:var(--gold)}
 <div id="dlg" hidden><div id="bub" aria-live="polite"><span id="bubt"></span><i id="bubn" hidden>▼</i></div><div id="cho"></div></div>
 <div id="inv" class="panel" hidden><h2>인벤토리</h2><div class="icols"><div id="slots"></div><div id="invx" aria-live="polite"><i id="invi"></i><b id="invn"></b><p id="invd"></p><p id="invu"></p><button id="invuse" hidden>사용하기</button></div></div><button id="invb">닫기</button></div>
 <div id="how" class="panel" hidden><h2>게임 방법</h2><div id="howl"></div><button id="howb">돌아가기</button></div>
+<div id="guide" class="panel" hidden><h2>게임 방법</h2><div id="guidel"></div><p id="guidek"></p></div>
 <div id="set" class="panel" hidden><h2>설정</h2><div class="cols"><div id="vols"><label for="bgm">배경음 <output id="bgmv"></output></label><input id="bgm" type="range" min="0" max="100" step="5"><label for="sfx">효과음 <output id="sfxv"></output></label><input id="sfx" type="range" min="0" max="100" step="5"></div><div><div id="binds"></div><p id="bindmsg" aria-live="polite"></p></div></div><div class="row"><button id="setb">돌아가기</button><button id="keyr" class="ghost">키 초기화</button></div></div>
 <div id="end" class="panel" hidden><h2 id="endt">숲을 지났다</h2><p id="endd"></p><button id="endb">숲으로 돌아가기</button></div>
 <div id="l1" class="lid"></div><div id="l2" class="lid"></div>
@@ -133,6 +134,10 @@ h2{margin:0;font-size:clamp(20px,3.8cqw,40px);line-height:1.2;color:var(--gold)}
 @media(max-width:380px){#pad div{grid-template-columns:repeat(3,50px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #how,#set{touch-action:pan-y}
+#guide{background:#0b1a1ef2;overflow-y:auto;justify-content:safe center;gap:1.3cqw;padding:1cqw;opacity:0;transition:opacity .9s ease,transform .7s ease-in}#guide.on{opacity:1}#guide.bye{opacity:0;transform:translateY(14%);transition-duration:.7s}
+#guidel{display:grid;gap:.5cqw;font-size:clamp(11px,1.78cqw,24px);line-height:1.45;text-align:left}#guide h2{font-size:clamp(18px,3.3cqw,38px)}@media(pointer:fine){#how{gap:1.1cqw;padding:.8cqw}#howl{gap:.35cqw;font-size:clamp(11px,1.65cqw,22px);line-height:1.35}}body:has(#guide:not([hidden])) #pad{visibility:hidden}#guidel kbd{background:#c3281c;border-color:#7d1610;color:#fff6e2}
+#guide #guidek{color:#ffd05a;font-size:clamp(12px,1.9cqw,24px);opacity:0;transition:opacity .5s}#guide #guidek.on{opacity:1;animation:guidek 1.6s ease-in-out .5s infinite}@keyframes guidek{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#guide{transition:none}#guide.bye{transform:none}#guide #guidek.on{animation:none}}
 @media(pointer:coarse){#binds,#bindmsg,#keyr{display:none!important}.cols{grid-template-columns:1fr}#howl{gap:3px}#howb,#setb{min-height:38px}}
 </style>
 <div id="pad"><div><span></span><button data-k="up" aria-label="위">↑</button><span></span><button data-k="left" aria-label="왼쪽">←</button><button data-k="down" aria-label="아래">↓</button><button data-k="right" aria-label="오른쪽">→</button></div>
