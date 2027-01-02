@@ -75,7 +75,7 @@ function move(dx,dy){const L=[...box.querySelectorAll('button:not(:disabled)')],
  const R=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r]},[cx,cy,cr]=R(c);let best,bd=1e9;
  for(const e of L){if(e===c)continue;const[x,y,r]=R(e),gap=dx?(dx>0?r.left-cr.right:cr.left-r.right):dy>0?r.top-cr.bottom:cr.top-r.bottom;if(gap<-2)continue;const off=dx?Math.max(0,Math.abs(y-cy)-4):Math.max(0,r.left-cx,cx-r.right),d=gap+off*(dx?4:2)+(c.closest('main')&&!e.closest('main')&&dy?900:0);if(d<bd){bd=d;best=e}}
  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest'})}}
-function open(){if(!G()?.get().save)return;const m=G().get().mode;if(m==='lid'||m==='intro'||document.getElementById('note'))return;back=m;if(m==='play')G().setMode('pause');box.hidden=false;draw(1);box.querySelectorAll('nav button')[tab].focus()}
+function open(){if(!G()?.get().save)return;const m=G().get().mode;if(m==='lid'||m==='intro'||m==='cheat'||document.getElementById('note'))return;back=m;if(m==='play')G().setMode('pause');box.hidden=false;draw(1);box.querySelectorAll('nav button')[tab].focus()}
 function hide(){box.hidden=true;if(back==='play'&&G().get().mode==='pause')G().setMode('play');back=''}
 DEV.open=open;
 addEventListener('keydown',e=>{if(e.code==='ArrowUp')upOn=true;if(!box)return;
